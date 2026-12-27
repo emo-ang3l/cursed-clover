@@ -1,0 +1,12 @@
+.gradle/
+build/
+run/
+*.bak
+*.log
+buildlog.txt
+Cursed-Clover-ArtStation.zip
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

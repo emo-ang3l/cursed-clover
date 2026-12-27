@@ -1,0 +1,17 @@
+Cursed Clover | A Minecraft folk horror mod
+
+Somewhere past the last lit window, a pot of gold sits unguarded. At least, it looks that way.
+
+Cursed Clover is my work-in-progress mod for Minecraft Java Edition. It started with a question. What if the game noticed how much gold you picked up?
+
+I wanted the first encounter to feel almost friendly. The porch lights, the clover and the little figure in the woods all invite you closer. Watch what happens to the light as you leave the cottage.
+
+Captured in Minecraft Java Edition 1.20.1 with Forge, Oculus and Complementary Reimagined r5.10.1. The scenes were staged in a separate test world with a custom camera. The characters and props are from the mod. The teaser uses music and sound effects from the mod.
+
+Tools
+Blockbench, Java, Forge, Minecraft, Complementary Reimagined, FFmpeg
+
+Tags
+Minecraft, Game Art, Modding, Voxel Art, Folk Horror, Blockbench, Character Design, Environment Art, Work in Progress
+
+Unofficial Minecraft mod. Not affiliated with Mojang or Microsoft.

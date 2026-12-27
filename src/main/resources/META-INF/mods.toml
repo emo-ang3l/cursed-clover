@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="clover"
+version="1.8.1"
+displayName="Cursed Clover"
+description="A four-leaf clover, stolen gold and its jealous keeper."
+[[dependencies.clover]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
+
+
+
+
+
+
