@@ -14,6 +14,28 @@ Install Forge for Minecraft 1.20.1, then place [CursedClover-0.8-beta.jar](Curse
 
 Use one copy of the mod JAR. Restart Minecraft after replacing it.
 
+## Forge builds for Minecraft Java Edition
+
+Choose exactly one JAR for your Minecraft version. The original build targets 1.20.1. The other ten builds are experimental ports compiled for the Forge versions below. They have not been playtested. Use a separate instance and back up your world before testing.
+
+| Minecraft | Forge build | 0.8 Beta |
+| --- | --- | --- |
+| 1.20.4 | 49.2.13 | [CursedClover-0.8-beta-forge-1.20.4.jar](ports/CursedClover-0.8-beta-forge-1.20.4.jar) |
+| 1.20.3 | 49.0.2 | [CursedClover-0.8-beta-forge-1.20.3.jar](ports/CursedClover-0.8-beta-forge-1.20.3.jar) |
+| 1.20.2 | 48.1.0 | [CursedClover-0.8-beta-forge-1.20.2.jar](ports/CursedClover-0.8-beta-forge-1.20.2.jar) |
+| 1.20.1 | 47.4.20 | [CursedClover-0.8-beta.jar](CursedClover-0.8-beta.jar) |
+| 1.20 | 46.0.14 | [CursedClover-0.8-beta-forge-1.20.jar](ports/CursedClover-0.8-beta-forge-1.20.jar) |
+| 1.19.4 | 45.4.5 | [CursedClover-0.8-beta-forge-1.19.4.jar](ports/CursedClover-0.8-beta-forge-1.19.4.jar) |
+| 1.19.3 | 44.1.23 | [CursedClover-0.8-beta-forge-1.19.3.jar](ports/CursedClover-0.8-beta-forge-1.19.3.jar) |
+| 1.19.2 | 43.5.2 | [CursedClover-0.8-beta-forge-1.19.2.jar](ports/CursedClover-0.8-beta-forge-1.19.2.jar) |
+| 1.19.1 | 42.0.9 | [CursedClover-0.8-beta-forge-1.19.1.jar](ports/CursedClover-0.8-beta-forge-1.19.1.jar) |
+| 1.19 | 41.1.0 | [CursedClover-0.8-beta-forge-1.19.jar](ports/CursedClover-0.8-beta-forge-1.19.jar) |
+| 1.18.2 | 40.3.12 | [CursedClover-0.8-beta-forge-1.18.2.jar](ports/CursedClover-0.8-beta-forge-1.18.2.jar) |
+
+### Rebuilding a port
+
+With Java 17 and Node.js 18+ installed, run `./tools/build-ports.ps1 -Minecraft 1.19.2` in PowerShell. Omit the version to build all ten ports. Each target uses a separate Gradle project under `build/ports/`. The script adapts the main source tree and resources for that target, then copies the remapped JAR into `ports/`.
+
 ## Build
 
 Java 17 is required. The Gradle wrapper downloads the build dependencies on its first run.
