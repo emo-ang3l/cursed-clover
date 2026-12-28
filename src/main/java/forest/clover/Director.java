@@ -20,10 +20,10 @@ final class Director {
     }
     static void schedule(ServerPlayer p){
         var d=data(p);
-        d.putInt("version",2);
-        d.putInt("delay",progress(p)>=LIMIT ? 9600+p.getRandom().nextInt(14401)
-            : 6000+p.getRandom().nextInt(8401));
-        d.putInt("ambient",1800+p.getRandom().nextInt(3600));
+        d.putInt("version",3);
+        d.putInt("delay",progress(p)>=LIMIT ? 1800+p.getRandom().nextInt(1201)
+            : 900+p.getRandom().nextInt(901));
+        d.putInt("ambient",400+p.getRandom().nextInt(501));
     }
     static void retire(ServerPlayer p){
         stop(p);
@@ -53,13 +53,28 @@ final class Director {
         cue(p,"warning");
         NET.send(PacketDistributor.PLAYER.with(()->p),new Clover.Status(progress(p),false,true));
     }
+    static void sleep(ServerPlayer p){
+        var d=data(p);
+        if(!p.isSleeping()){
+            d.remove("bedsideVisit");
+            return;
+        }
+        if(d.getBoolean("bedsideVisit")||p.isCreative()||p.isSpectator()
+            ||p.level().getDifficulty()==Difficulty.PEACEFUL)return;
+        long now=p.serverLevel().getGameTime();
+        if(now<d.getLong("bedsideNext"))return;
+        if(Keeper.bedside(p)){
+            d.putBoolean("bedsideVisit",true);
+            d.putLong("bedsideNext",now+1200);
+        }
+    }
     static void tick(ServerPlayer p){
         var d=data(p);
         int gold=progress(p);
-        if(d.getInt("version")!=2)retire(p);
+        if(d.getInt("version")!=3)schedule(p);
         if(d.hasUUID("mob")){
             if(p.serverLevel().getEntity(d.getUUID("mob")) instanceof Keeper k&&k.isAlive()){
-                if(gold>=LIMIT&&!k.big()&&!k.decoy)k.beginReveal(p);
+                if(gold>=LIMIT&&!k.big()&&!k.decoy&&!k.bedside)k.beginReveal(p);
                 return;
             }
             if(d.getBoolean("hunting")){stop(p);cue(p,"ending");}
@@ -68,16 +83,15 @@ final class Director {
         if(p.isSleeping()||p.level().getDifficulty()==Difficulty.PEACEFUL||p.isCreative())return;
         int delay=Math.max(0,d.getInt("delay")-5);
         d.putInt("delay",delay);
-        if(gold<16)return;
         if(gold==LIMIT&&delay==200)warning(p);
         if(delay<=0){
-            if(!Keeper.appear(p,false))d.putInt("delay",1200);
+            if(!Keeper.appear(p,false))d.putInt("delay",200);
             return;
         }
         int ambient=d.getInt("ambient")-5;
         d.putInt("ambient",ambient);
-        if(ambient>0||delay<600||gold==LIMIT)return;
-        d.putInt("ambient",2000+p.getRandom().nextInt(3600));
+        if(ambient>0||delay<200||gold==LIMIT)return;
+        d.putInt("ambient",400+p.getRandom().nextInt(501));
         int event=p.getRandom().nextInt(7);
         if(gold>=76&&event==0)warning(p);
         else if(gold>=76&&event==1)Keeper.appear(p,true);

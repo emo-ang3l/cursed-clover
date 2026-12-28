@@ -4,13 +4,13 @@ A folk horror mod for Minecraft Java Edition 1.20.1 and Forge 47.
 
 Find a four-leaf clover, collect gold and meet its jealous keeper. A forest cottage, a mysterious seer and a growing curse lead into a quest and boss encounters.
 
-This project is a work in progress. The current build is **1.8.1**.
+This project is a work in progress. The current build is **0.8 Beta**.
 
 ![The keeper and his gold](ArtStation/01-Unguarded.png)
 
 ## Install
 
-Install Forge for Minecraft 1.20.1, then place [CursedClover-1.8.1.jar](CursedClover-1.8.1.jar) in the instance's mods folder.
+Install Forge for Minecraft 1.20.1, then place [CursedClover-0.8-beta.jar](CursedClover-0.8-beta.jar) in the instance's mods folder.
 
 Use one copy of the mod JAR. Restart Minecraft after replacing it.
 

@@ -33,7 +33,7 @@ public class Keeper extends Monster {
     void phase(int n){entityData.set(PHASE,n);}
     UUID owner;
     int actionStart,attacks,age;
-    boolean noticed,decoy,illusion,alert,chasing;
+    boolean noticed,decoy,illusion,alert,chasing,bedside;
     int duration,reveal,unseen,stuck,restUntil,distracted,doorHits,nextTrack;
     BlockPos lastSeen,obstacle,chest;
     Vec3 previous;
@@ -99,7 +99,7 @@ public class Keeper extends Monster {
         for(int i=0;i<32;i++){
             boolean atWindow=window&&i<12;
             double angle=hunt&&i<22?back+(mob.random.nextDouble()-.5)*2.6:mob.random.nextDouble()*Math.PI*2;
-            double radius=atWindow?4+mob.random.nextInt(6):hunt||score<36?20+mob.random.nextInt(15):9+mob.random.nextInt(15);
+            double radius=atWindow?4+mob.random.nextInt(6):hunt?14+mob.random.nextInt(11):8+mob.random.nextInt(11);
             var base=BlockPos.containing(p.getX()+Math.cos(angle)*radius,p.getY(),p.getZ()+Math.sin(angle)*radius);
             if(!world.hasChunkAt(base))continue;
             for(int y=4;y>=-5;y--){
@@ -129,6 +129,37 @@ public class Keeper extends Monster {
                     mob.sound(mob.random.nextBoolean()?"whistle":"laugh",1);
                     if(score>=36&&mob.random.nextBoolean())mob.findChest(p);
                 }
+                return true;
+            }
+        }
+        return false;
+    }
+    static boolean bedside(ServerPlayer p){
+        var world=p.serverLevel();
+        var d=Clover.data(p);
+        Keeper mob=Clover.KEEPER.get().create(world);
+        if(mob==null)return false;
+        mob.owner=p.getUUID();
+        mob.bedside=true;
+        mob.duration=240;
+        var bed=p.getSleepingPos().orElse(p.blockPosition());
+        for(int i=0;i<32;i++){
+            double angle=mob.random.nextDouble()*Math.PI*2;
+            double radius=1.5+mob.random.nextDouble()*2;
+            var base=BlockPos.containing(bed.getX()+.5+Math.cos(angle)*radius,bed.getY(),bed.getZ()+.5+Math.sin(angle)*radius);
+            if(!world.hasChunkAt(base))continue;
+            for(int y=1;y>=-1;y--){
+                var pos=base.above(y);
+                if(!world.getBlockState(pos.below()).isSolidRender(world,pos.below())||!world.getFluidState(pos).isEmpty())continue;
+                mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
+                if(!world.noCollision(mob)||!p.hasLineOfSight(mob))continue;
+                mob.face(p);mob.act("idle_look");
+                if(!world.addFreshEntity(mob))return false;
+                if(d.hasUUID("mob")&&world.getEntity(d.getUUID("mob")) instanceof Keeper previous)previous.discard();
+                Director.stop(p);d.remove("hunting");
+                d.putUUID("mob",mob.getUUID());
+                Director.schedule(p);
+                mob.sound("laugh",1.24f);
                 return true;
             }
         }
@@ -167,11 +198,29 @@ public class Keeper extends Monster {
         if(owner==null){discard();return;}
         Player target=world.getPlayerByUUID(owner);
         if(!(target instanceof ServerPlayer p)||!p.isAlive()||Clover.progress(p)<0||
-            !getUUID().equals(Clover.data(p).getUUID("mob"))||distanceTo(p)>62||p.isCreative()||p.isSpectator()){
+            !Clover.data(p).hasUUID("mob")||!getUUID().equals(Clover.data(p).getUUID("mob"))||distanceTo(p)>62||p.isCreative()||p.isSpectator()){
             discard();return;
         }
         age++;
         if(illusion){face(p);if(age>=32)vanish();return;}
+        if(age%10==0){
+            if(previous!=null&&position().distanceToSqr(previous)<.05&&!navigation.isDone())stuck++;
+            else stuck=0;
+            previous=position();
+            if(stuck>=2){navigation.stop();stuck=0;nextTrack=0;}
+        }
+        if(!big()&&(bedside||Clover.progress(p)>=36))openDoor();
+        if(bedside){
+            if(age>duration){vanish();return;}
+            if(age<16){face(p);return;}
+            if(age==16){act("spotted_flee");sound("patter",1.15f);}
+            if(age<30)return;
+            if(navigation.isDone()&&age>=nextTrack){escape(p);nextTrack=age+10;}
+            act(navigation.isDone()?"idle_look":"run");
+            if(age%10==0&&getDeltaMovement().horizontalDistanceSqr()>.001&&onGround())sound("patter",1.15f);
+            if(age>90&&(!p.hasLineOfSight(this)||navigation.isDone()))vanish();
+            return;
+        }
         if(p.isSleeping()||age>duration){vanish();return;}
         if(reveal>0){
             face(p);
@@ -187,12 +236,6 @@ public class Keeper extends Monster {
             if(distanceTo(p)<6||age>200)beginReveal(p);
             else if(age>70&&age%20==0)navigation.moveTo(p,.75);
             return;
-        }
-        if(age%10==0){
-            if(previous!=null&&position().distanceToSqr(previous)<.05&&!navigation.isDone())stuck++;
-            else stuck=0;
-            previous=position();
-            if(stuck>=2){navigation.stop();stuck=0;nextTrack=0;}
         }
         if(big())hunt(p);else stalk(p);
         boolean moving=getDeltaMovement().horizontalDistanceSqr()>.001&&onGround();
@@ -224,7 +267,7 @@ public class Keeper extends Monster {
         double score=-1000;
         for(int i=0;i<12;i++){
             double angle=away+(random.nextDouble()-.5)*(i<7?2.8:6.28);
-            int length=6+random.nextInt(9);
+            int length=i<8?6+random.nextInt(9):3+random.nextInt(4);
             BlockPos base=BlockPos.containing(getX()+Math.cos(angle)*length,getY(),getZ()+Math.sin(angle)*length);
             if(!level().hasChunkAt(base))continue;
             for(int y=3;y>=-4;y--){
@@ -241,14 +284,8 @@ public class Keeper extends Monster {
         }
         return best!=null&&navigation.moveTo(best,1.35);
     }
-    private void stalk(ServerPlayer p){
-        var toward=getEyePosition().subtract(p.getEyePosition()).normalize();
-        boolean visible=p.hasLineOfSight(this);
-        if(!noticed&&age>16&&p.getLookAngle().dot(toward)>.947&&visible){
-            noticed=true;navigation.stop();face(p);act("spotted_flee");sound("laugh",1.24f);
-            restUntil=age+18;nextTrack=0;
-        }
-        if(Clover.progress(p)>=36&&age%10==0&&ForgeEventFactory.getMobGriefingEvent(level(),this)){
+    private void openDoor(){
+        if(age%10==0&&ForgeEventFactory.getMobGriefingEvent(level(),this)){
             var path=navigation.getPath();
             if(path!=null&&!path.isDone()){
                 var pos=path.getNextNodePos();
@@ -256,6 +293,14 @@ public class Keeper extends Monster {
                 if(state.is(BlockTags.WOODEN_DOORS)&&pos.closerThan(blockPosition(),2)&&state.getBlock() instanceof DoorBlock door)
                     door.setOpen(this,level(),state,pos,true);
             }
+        }
+    }
+    private void stalk(ServerPlayer p){
+        var toward=getEyePosition().subtract(p.getEyePosition()).normalize();
+        boolean visible=p.hasLineOfSight(this);
+        if(!noticed&&age>16&&p.getLookAngle().dot(toward)>.947&&visible){
+            noticed=true;navigation.stop();face(p);act("spotted_flee");sound("laugh",1.24f);
+            restUntil=age+18;nextTrack=0;
         }
         if(noticed){
             if(age<restUntil){face(p);return;}

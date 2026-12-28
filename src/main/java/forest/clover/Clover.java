@@ -282,6 +282,7 @@ public class Clover {
             d.putInt("last",gold);
             return;
         }
+        if(p.level().dimension()==Level.OVERWORLD&&progress(p)>=0&&d.getInt("step")!=5)Director.sleep(p);
         if(p.level().dimension()==Level.OVERWORLD&&Wood.tick(p))return;
         if(progress(p)<0){
             if(!inv.contains(new ItemStack(LEAF.get()))||p.getPersistentData().getBoolean("CloverVictor"))return;
